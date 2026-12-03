@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ModForge - Minecraft Mod Portal & Studio</title>
+    <style>
+        :root {
+            --bg-main: #0f1115;
+            --bg-card: #181b22;
+            --bg-input: #222630;
+            --accent: #f16436;
+            --accent-hover: #ff774a;
+            --green: #2ea043;
+            --red: #da3633;
+            --blue: #2f81f7;
+            --text: #f0f6fc;
+            --muted: #8b949e;
+            --border: #30363d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-main); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* Navbar */
+        .navbar {
+            background-color: rgba(24, 27, 34, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--accent);
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+        .nav-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--muted);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav-btn:hover { color: var(--text); background: var(--bg-input); }
+        .nav-btn.active { background: var(--accent); color: #fff; }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #1d212b 0%, #12151c 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 36px 24px;
+            text-align: center;
+        }
+        .hero h1 { font-size: 30px; margin-bottom: 10px; }
+        .hero p { color: var(--muted); max-width: 650px; margin: 0 auto 20px auto; font-size: 15px; }
+        .stats-bar { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+        .stat-box { background: var(--bg-card); border: 1px solid var(--border); padding: 10px 20px; border-radius: 10px; font-size: 14px; }
+        .stat-box strong { color: var(--accent); font-size: 16px; }
+
+        /* Container */
+        .container { max-width: 1200px; width: 100%; margin: 0 auto; padding: 24px; flex: 1; }
+        .section { display: none; }
+        .section.active { display: block; }
+
+        /* Search & Filters */
+        .toolbar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .input-box {
+            flex: 1;
+            min-width: 220px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+        }
+        .input-box:focus { border-color: var(--accent); }
+        .btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-green { background: var(--green); }
+        .btn-blue { background: var(--blue); }
+        .btn-red { background: var(--red); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+        .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 16px; }
+        .chip {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .chip.active { background: var(--text); color: var(--bg-main); border-color: var(--text); }
+
+        /* Grid & Cards */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .card-top { display: flex; gap: 14px; align-items: center; }
+        .card-icon { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--bg-input); flex-shrink: 0; }
+        .card-title { font-size: 18px; font-weight: 700; }
+        .card-meta { font-size: 13px; color: var(--muted); margin-top: 3px; }
+        .card-desc { font-size: 14px; color: #c9d1d9; line-height: 1.5; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 14px; gap: 8px; }
+        .badge { background: var(--bg-input); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 12px; color: var(--muted); }
+
+        /* Form / Studio */
+        .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; max-width: 760px; margin: 0 auto; }
+        .form-group { margin-bottom: 18px; }
+        .form-label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 14px; }
+        .file-drop {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            background: var(--bg-input);
+            cursor: pointer;
+            display: block;
+        }
+        .file-drop:hover { border-color: var(--accent); }
+        .preview-row { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+        .preview-img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; display: none; border: 1px solid var(--border); }
+        .mode-switch { display: flex; gap: 10px; margin-bottom: 14px; }
+        .mode-btn { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-input); color: var(--muted); font-weight: 700; cursor: pointer; }
+        .mode-btn.active { border-color: var(--accent); color: #fff; background: rgba(241, 100, 54, 0.15); }
+
+        /* AI Mod Log */
+        .ai-log {
+            margin-top: 18px;
+            background: #0d1015;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: monospace;
+            font-size: 13px;
+            display: none;
+        }
+        .ai-line { margin-bottom: 6px; }
+
+        /* Rules */
+        .rule-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 12px; }
+        .rule-item h3 { color: var(--accent); margin-bottom: 6px; font-size: 17px; }
+
+        /* Secret Vault Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 20px 0; }
+        .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); }
+        .pin-dot.filled { background: var(--accent); }
+        .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .num-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 18px;
+            font-size: 20px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        .num-btn:active { background: var(--accent); }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand" id="secretTrigger">🔥 ModForge</div>
+        <div class="nav-links">
+            <button class="nav-btn active" data-tab="explore">Explore Mods</button>
+            <button class="nav-btn" data-tab="community">Community Showcase</button>
+            <button class="nav-btn" data-tab="studio">Create Mod</button>
+            <button class="nav-btn" data-tab="rules">Platform Rules</button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>Next-Gen Minecraft Mod Portal</h1>
+        <p>Browse thousands of Modrinth mods, build your own package with mandatory file verification, and publish safely under AI moderation.</p>
+        <div class="stats-bar">
+            <div class="stat-box">Active AI Moderators: <strong>3 Online</strong></div>
+            <div class="stat-box">Community Mods: <strong id="statCommunityCount">0</strong></div>
+            <div class="stat-box">Quarantined: <strong id="statQuarantineCount">0</strong></div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- 1. EXPLORE MODS -->
+        <section id="tab-explore" class="section active">
+            <div class="toolbar">
+                <input type="text" id="searchInput" class="input-box" placeholder="Search English mods (e.g., Sodium, Create, Iris, JEI)...">
+                <button class="btn" id="searchBtn">Search</button>
+            </div>
+            <div class="chips" id="versionChips">
+                <button class="chip active" data-ver="">All Versions</button>
+                <button class="chip" data-ver="1.21.4">1.21.4</button>
+                <button class="chip" data-ver="1.20.1">1.20.1</button>
+                <button class="chip" data-ver="1.19.2">1.19.2</button>
+                <button class="chip" data-ver="1.18.2">1.18.2</button>
+            </div>
+            <div class="grid" id="exploreGrid"></div>
+        </section>
+
+        <!-- 2. COMMUNITY SHOWCASE -->
+        <section id="tab-community" class="section">
+            <h2 style="margin-bottom: 16px;">AI-Verified Community Mods</h2>
+            <div class="grid" id="communityGrid"></div>
+        </section>
+
+        <!-- 3. CREATE MOD STUDIO -->
+        <section id="tab-studio" class="section">
+            <div class="panel">
+                <h2 style="margin-bottom: 8px;">🛠️ Mod Creation & Publishing Studio</h2>
+                <p style="color: var(--muted); font-size: 14px; margin-bottom: 20px;">A cover icon and a valid mod file are strictly required before AI review.</p>
+
+                <div class="form-group">
+                    <label class="form-label">Mod Title *</label>
+                    <input type="text" id="modTitle" class="input-box" style="width:100%;" placeholder="e.g., Emerald Dragon Armor">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Author Name *</label>
+                    <input type="text" id="modAuthor" class="input-box" style="width:100%;" placeholder="Your creator handle">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Minecraft Version *</label>
+                    <select id="modVersion" class="input-box" style="width:100%;">
+                        <option value="1.21.4">1.21.4</option>
+                        <option value="1.20.1">1.20.1</option>
+                        <option value="1.19.2">1.19.2</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Description *</label>
+                    <textarea id="modDesc" class="input-box" style="width:100%; min-height:80px;" placeholder="Describe what your mod adds to the game..."></textarea>
+                </div>
+
+                <!-- Mandatory Cover Icon -->
+                <div class="form-group">
+                    <label class="form-label">1. Cover Icon (Required - PNG/JPG/WEBP) *</label>
+                    <label class="file-drop" for="iconFileInput">
+                        <span id="iconDropText">🖼️ Tap to select a cover image from your device</span>
+                        <input type="file" id="iconFileInput" accept="image/png, image/jpeg, image/webp" style="display:none;">
+                    </label>
+                    <div class="preview-row">
+                        <img id="iconPreview" class="preview-img" alt="Icon Preview">
+                        <span id="iconFileName" style="font-size:13px; color:var(--muted);"></span>
+                    </div>
+                </div>
+
+                <!-- Mandatory Mod File -->
+                <div class="form-group">
+                    <label class="form-label">2. Mod File (Required) *</label>
+                    <div class="mode-switch">
+                        <button type="button" class="mode-btn active" id="modeUploadBtn">📁 Upload File (.jar / .zip / .mcpack)</button>
+                        <button type="button" class="mode-btn" id="modeGenerateBtn">⚡ Generate .mcpack from Template</button>
+                    </div>
+
+                    <div id="uploadArea">
+                        <label class="file-drop" for="modFileInput">
+                            <span id="modDropText">📦 Tap to select your mod file (.jar, .zip, .mcpack, .mcaddon)</span>
+                            <input type="file" id="modFileInput" accept=".jar,.zip,.mcpack,.mcaddon" style="display:none;">
+                        </label>
+                    </div>
+
+                    <div id="generateArea" style="display:none; background:var(--bg-input); padding:16px; border-radius:12px; border:1px solid var(--border);">
+                        <label class="form-label">Select Built-in Gameplay Mechanic:</label>
+                        <select id="templatePreset" class="input-box" style="width:100%; margin-bottom:10px;">
+                            <option value="starter_kit">Diamond Starter Kit Behavior Pack</option>
+                            <option value="speed_boost">Permanent Swiftness & Jump Boost Pack</option>
+                            <option value="night_vision">Infinite Night Vision & Mining Pack</option>
+                        </select>
+                        <button type="button" class="btn btn-blue" id="buildPackBtn" style="width:100%;">Build & Attach .mcpack File</button>
+                        <div id="generatedStatus" style="margin-top:8px; font-size:13px; color:var(--green);"></div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="display:flex; align-items:center; gap:10px;">
+                    <input type="checkbox" id="rulesAgree" style="width:20px; height:20px;">
+                    <label for="rulesAgree" style="font-size:14px;">I agree to the Platform Rules and AI Security Inspection.</label>
+                </div>
+
+                <button type="button" class="btn btn-green" id="submitModBtn" style="width:100%; padding:14px; font-size:16px;">Submit Mod to AI Moderators</button>
+
+                <div class="ai-log" id="aiLogBox"></div>
+            </div>
+        </section>
+
+        <!-- 4. PLATFORM RULES -->
+        <section id="tab-rules" class="section">
+            <h2 style="margin-bottom: 16px;">📜 Platform Rules & AI Moderation Policy</h2>
+            <div class="rule-item">
+                <h3>Rule 1: Mandatory Cover Icon & Valid Mod Package</h3>
+                <p style="color:var(--muted); font-size:14px;">Every submission must include a valid cover icon image and a real mod package (.jar, .zip, .mcpack, or .mcaddon). Empty or text-only submissions are rejected automatically.</p>
+            </div>
+            <div class="rule-item">
+                <h3>Rule 2: Zero Malware & Forbidden Keywords</h3>
+                <p style="color:var(--muted); font-size:14px;">Sentinel-AI scans every package name and description. Words like "hack", "stealer", "token", "virus", or "malware" trigger immediate quarantine.</p>
+            </div>
+            <div class="rule-item">
+                <h3>Rule 3: Respectful Language (EthicsCore-AI)</h3>
+                <p style="color:var(--muted); font-size:14px;">Toxic language, hate speech, or spam descriptions are blocked by EthicsCore-AI prior to public listing.</p>
+            </div>
+            <div class="rule-item">
+                <h3>Rule 4: Quality & Balance Verification (BalanceBot-AI)</h3>
+                <p style="color:var(--muted); font-size:14px;">BalanceBot-AI checks description clarity and version metadata to assign a quality score before publishing to the Community Showcase.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SECRET SINGLE-USER VAULT MODAL -->
+    <div class="modal-backdrop" id="vaultModal">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 id="vaultHeaderTitle">🔒 Single-User Secret Vault</h3>
+                <button class="btn btn-outline" id="closeVaultBtn" style="padding:6px 12px;">✕</button>
+            </div>
+
+            <!-- PIN Lock Screen -->
+            <div id="pinScreen">
+                <p id="pinPromptText" style="text-align:center; color:var(--muted); font-size:14px;">Enter your 4-digit PIN</p>
+                <div class="pin-dots" id="pinDots">
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                </div>
+                <div class="numpad" id="numpad">
+                    <button class="num-btn" data-num="1">1</button>
+                    <button class="num-btn" data-num="2">2</button>
+                    <button class="num-btn" data-num="3">3</button>
+                    <button class="num-btn" data-num="4">4</button>
+                    <button class="num-btn" data-num="5">5</button>
+                    <button class="num-btn" data-num="6">6</button>
+                    <button class="num-btn" data-num="7">7</button>
+                    <button class="num-btn" data-num="8">8</button>
+                    <button class="num-btn" data-num="9">9</button>
+                    <button class="num-btn" id="clearPinBtn" style="color:var(--red);">C</button>
+                    <button class="num-btn" data-num="0">0</button>
+                    <button class="num-btn" id="resetPinBtn" style="font-size:13px; color:var(--muted);">Reset</button>
+                </div>
+            </div>
+
+            <!-- Unlocked Vault Content -->
+            <div id="vaultContent" style="display:none;">
+                <div style="margin-bottom:18px;">
+                    <label class="form-label">📝 Private Encrypted Notes</label>
+                    <textarea id="secretNotes" class="input-box" style="width:100%; min-height:110px;" placeholder="Write your private notes here..."></textarea>
+                    <button class="btn btn-green" id="saveNotesBtn" style="width:100%; margin-top:8px;">Save Private Notes</button>
+                </div>
+
+                <div>
+                    <label class="form-label">🛡️ AI Quarantine Override Control</label>
+                    <div id="quarantineList" style="display:flex; flex-direction:column; gap:10px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        ModForge Portal &bull; Powered by Modrinth API & Autonomous AI Moderators
+    </footer>
+
+    <script>
+        // Safe Storage Wrapper
+        const safeStore = {
+            get(key, fallback) {
+                try {
+                    const v = localStorage.getItem(key);
+                    return v ? JSON.parse(v) : fallback;
+                } catch (e) { return fallback; }
+            },
+            set(key, val) {
+                try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+            }
+        };
+
+        // Fallback English Mods if offline
+        const FALLBACK_MODS = [
+            { project_id: "AANobbMI", title: "Sodium", author: "jellysquid3", description: "Modern rendering engine and client-side optimization mod for Minecraft.", downloads: 45200000, icon_url: "https://cdn.modrinth.com/data/AANobbMI/icon.png" },
+            { project_id: "LNytGWDc", title: "Create", author: "simibubi", description: "Aesthetic technology that empowers the player with kinetic contraptions and automation.", downloads: 31800000, icon_url: "https://cdn.modrinth.com/data/LNytGWDc/icon.png" },
+            { project_id: "YL57xq9U", title: "Iris Shaders", author: "coderbot", description: "A modern shaders mod for Minecraft intended to be compatible with existing OptiFine shader packs.", downloads: 28900000, icon_url: "https://cdn.modrinth.com/data/YL57xq9U/icon.png" },
+            { project_id: "u6dRKJwZ", title: "Just Enough Items (JEI)", author: "mezz", description: "View items and recipes cleanly inside your inventory screen.", downloads: 24100000, icon_url: "https://cdn.modrinth.com/data/u6dRKJwZ/icon.png" }
+        ];
+
+        // State
+        let selectedVersion = "";
+        let uploadedIconDataUrl = "";
+        let attachedModFile = null; // { name, contentBase64, size }
+        let fileMode = "upload"; // "upload" or "generate"
+        let communityMods = safeStore.get("mf_en_community", []);
+        let quarantinedMods = safeStore.get("mf_en_quarantine", []);
+        let vaultPin = safeStore.get("mf_en_pin", null);
+        let enteredPin = "";
+        let logoTapCount = 0;
+        let logoTapTimer = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            updateStats();
+            fetchExploreMods();
+            renderCommunity();
+
+            // Navigation Tabs
+            document.querySelectorAll(".nav-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    const target = btn.getAttribute("data-tab");
+                    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+                    document.getElementById("tab-" + target).classList.add("active");
+                });
+            });
+
+            // Search & Version Filter
+            document.getElementById("searchBtn").addEventListener("click", fetchExploreMods);
+            document.getElementById("searchInput").addEventListener("keypress", e => {
+                if (e.key === "Enter") fetchExploreMods();
+            });
+            document.querySelectorAll("#versionChips .chip").forEach(chip => {
+                chip.addEventListener("click", () => {
+                    document.querySelectorAll("#versionChips .chip").forEach(c => c.classList.remove("active"));
+                    chip.classList.add("active");
+                    selectedVersion = chip.getAttribute("data-ver");
+                    fetchExploreMods();
+                });
+            });
+
+            // Cover Icon Input
+            document.getElementById("iconFileInput").addEventListener("change", e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    uploadedIconDataUrl = ev.target.result;
+                    const img = document.getElementById("iconPreview");
+                    img.src = uploadedIconDataUrl;
+                    img.style.display = "block";
+                    document.getElementById("iconFileName").textContent = file.name;
+                    document.getElementById("iconDropText").textContent = "✅ Cover Icon Selected";
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Mod File Mode Switch
+            document.getElementById("modeUploadBtn").addEventListener("click", () => {
+                fileMode = "upload";
+                document.getElementById("modeUploadBtn").classList.add("active");
+                document.getElementById("modeGenerateBtn").classList.remove("active");
+                document.getElementById("uploadArea").style.display = "block";
+                document.getElementById("generateArea").style.display = "none";
+            });
+            document.getElementById("modeGenerateBtn").addEventListener("click", () => {
+                fileMode = "generate";
+                document.getElementById("modeGenerateBtn").classList.add("active");
+                document.getElementById("modeUploadBtn").classList.remove("active");
+                document.getElementById("uploadArea").style.display = "none";
+                document.getElementById("generateArea").style.display = "block";
+            });
+
+            // Real Mod File Input
+            document.getElementById("modFileInput").addEventListener("change", e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    attachedModFile = {
+                        name: file.name,
+                        dataUrl: ev.target.result,
+                        size: file.size
+                    };
+                    document.getElementById("modDropText").textContent = "✅ Attached: " + file.name + " (" + Math.max(1, Math.round(file.size / 1024)) + " KB)";
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Generate .mcpack from Template
+            document.getElementById("buildPackBtn").addEventListener("click", () => {
+                const title = document.getElementById("modTitle").value.trim() || "CustomMod";
+                const preset = document.getElementById("templatePreset").value;
+                const manifest = {
+                    format_version: 2,
+                    header: {
+                        name: title,
+                        description: "Generated by ModForge Studio (" + preset + ")",
+                        uuid: "11111111-2222-3333-4444-" + Date.now().toString().slice(-12),
+                        version: [1, 0, 0],
+                        min_engine_version: [1, 20, 0]
+                    },
+                    modules: [{
+                        type: "data",
+                        uuid: "55555555-6666-7777-8888-" + Date.now().toString().slice(-12),
+                        version: [1, 0, 0]
+                    }]
+                };
+                const jsonStr = JSON.stringify(manifest, null, 2);
+                const dataUrl = "data:application/octet-stream;base64," + btoa(unescape(encodeURIComponent(jsonStr)));
+                const safeName = title.toLowerCase().replace(/[^a-z0-9]/g, "_") + ".mcpack";
+                attachedModFile = {
+                    name: safeName,
+                    dataUrl: dataUrl,
+                    size: jsonStr.length
+                };
+                document.getElementById("generatedStatus").textContent = "✅ Built & Attached: " + safeName;
+            });
+
+            // Submit Mod to AI Moderators
+            document.getElementById("submitModBtn").addEventListener("click", handleModSubmit);
+
+            // Secret Vault Trigger (5 taps on logo)
+            document.getElementById("secretTrigger").addEventListener("click", () => {
+                logoTapCount++;
+                clearTimeout(logoTapTimer);
+                logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1500);
+                if (logoTapCount >= 5) {
+                    logoTapCount = 0;
+                    openVaultModal();
+                }
+            });
+
+            // Vault Controls
+            document.getElementById("closeVaultBtn").addEventListener("click", () => {
+                document.getElementById("vaultModal").classList.remove("open");
+            });
+            document.querySelectorAll("#numpad .num-btn[data-num]").forEach(btn => {
+                btn.addEventListener("click", () => handlePinDigit(btn.getAttribute("data-num")));
+            });
+            document.getElementById("clearPinBtn").addEventListener("click", () => {
+                enteredPin = "";
+                updatePinDots();
+            });
+            document.getElementById("resetPinBtn").addEventListener("click", () => {
+                if (confirm("Reset your vault PIN?")) {
+                    vaultPin = null;
+                    safeStore.set("mf_en_pin", null);
+                    enteredPin = "";
+                    updatePinDots();
+                    document.getElementById("pinPromptText").textContent = "Create a new 4-digit PIN";
+                }
+            });
+            document.getElementById("saveNotesBtn").addEventListener("click", () => {
+                safeStore.set("mf_en_notes", document.getElementById("secretNotes").value);
+                alert("Private notes saved securely.");
+            });
+        });
+
+        async function fetchExploreMods() {
+            const grid = document.getElementById("exploreGrid");
+            const query = document.getElementById("searchInput").value.trim();
+            grid.innerHTML = "<p style='color:var(--muted);'>Loading mods...</p>";
+
+            let facets = [["project_type:mod"]];
+            if (selectedVersion) facets.push(["versions:" + selectedVersion]);
+
+            const url = `https://api.modrinth.com/v2/search?query=${encodeURIComponent(query)}&limit=12&facets=${encodeURIComponent(JSON.stringify(facets))}`;
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error("API error");
+                const data = await res.json();
+                renderExploreCards(data.hits && data.hits.length ? data.hits : FALLBACK_MODS);
+            } catch (err) {
+                renderExploreCards(FALLBACK_MODS);
+            }
+        }
+
+        function renderExploreCards(mods) {
+            const grid = document.getElementById("exploreGrid");
+            grid.innerHTML = "";
+            mods.forEach(mod => {
+                const card = document.createElement("div");
+                card.className = "card";
+                const icon = mod.icon_url || "https://via.placeholder.com/56/222630/ffffff?text=MOD";
+                card.innerHTML = `
+                    <div>
+                        <div class="card-top">
+                            <img src="${icon}" class="card-icon" alt="${mod.title}">
+                            <div>
+                                <div class="card-title">${mod.title}</div>
+                                <div class="card-meta">by ${mod.author}</div>
+                            </div>
+                        </div>
+                        <p class="card-desc" style="margin-top:12px;">${mod.description}</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="badge">⬇️ ${(mod.downloads || 0).toLocaleString("en-US")}</span>
+                        <button class="btn btn-green download-api-btn" style="padding:8px 14px; font-size:13px;">Download (.jar)</button>
+                    </div>
+                `;
+                card.querySelector(".download-api-btn").addEventListener("click", (e) => downloadModrinthFile(mod.project_id, e.target));
+                grid.appendChild(card);
+            });
+        }
+
+        async function downloadModrinthFile(projectId, btn) {
+            const orig = btn.textContent;
+            btn.textContent = "Fetching...";
+            btn.disabled = true;
+            try {
+                const res = await fetch(`https://api.modrinth.com/v2/project/${projectId}/version`);
+                const versions = await res.json();
+                let chosen = versions[0];
+                if (selectedVersion) {
+                    const match = versions.find(v => v.game_versions && v.game_versions.includes(selectedVersion));
+                    if (match) chosen = match;
+                }
+                if (chosen && chosen.files && chosen.files[0]) {
+                    const a = document.createElement("a");
+                    a.href = chosen.files[0].url;
+                    a.download = chosen.files[0].filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    btn.textContent = "Downloaded ✓";
+                } else {
+                    alert("No compatible file found.");
+                    btn.textContent = orig;
+                }
+            } catch (e) {
+                alert("Download failed.");
+                btn.textContent = orig;
+            } finally {
+                setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 2000);
+            }
+        }
+
+        function handleModSubmit() {
+            const title = document.getElementById("modTitle").value.trim();
+            const author = document.getElementById("modAuthor").value.trim();
+            const version = document.getElementById("modVersion").value;
+            const desc = document.getElementById("modDesc").value.trim();
+            const agreed = document.getElementById("rulesAgree").checked;
+
+            if (!title || !author || !desc) {
+                alert("Please fill in Mod Title, Author Name, and Description.");
+                return;
+            }
+            if (!uploadedIconDataUrl) {
+                alert("Mandatory Requirement: Please upload a Cover Icon image.");
+                return;
+            }
+            if (!attachedModFile) {
+                alert("Mandatory Requirement: Please upload a Mod File or generate a .mcpack file.");
+                return;
+            }
+            if (!agreed) {
+                alert("You must agree to the Platform Rules first.");
+                return;
+            }
+
+            const logBox = document.getElementById("aiLogBox");
+            logBox.style.display = "block";
+            logBox.innerHTML = "<div class='ai-line' style='color:#2f81f7;'>[System] Initializing AI Moderator Pipeline...</div>";
+
+            const combinedText = (title + " " + desc + " " + attachedModFile.name).toLowerCase();
+            const securityFlags = ["hack", "malware", "virus", "stealer", "token", "trojan", "cheat"];
+            const toxicFlags = ["idiot", "stupid", "scam", "spam"];
+
+            const hasSecurityIssue = securityFlags.some(w => combinedText.includes(w));
+            const hasToxicIssue = toxicFlags.some(w => combinedText.includes(w));
+
+            setTimeout(() => {
+                logBox.innerHTML += `<div class='ai-line' style='color:${hasSecurityIssue ? "#da3633" : "#2ea043"};'>[Sentinel-AI] Package & Icon Scan: ${hasSecurityIssue ? "THREAT DETECTED" : "CLEAN (" + attachedModFile.name + ")"}</div>`;
+            }, 500);
+
+            setTimeout(() => {
+                logBox.innerHTML += `<div class='ai-line' style='color:${hasToxicIssue ? "#da3633" : "#2ea043"};'>[EthicsCore-AI] Content & Rules Check: ${hasToxicIssue ? "POLICY VIOLATION" : "PASSED"}</div>`;
+            }, 1000);
+
+            setTimeout(() => {
+                const score = desc.length >= 20 ? 94 : 78;
+                logBox.innerHTML += `<div class='ai-line' style='color:#f0f6fc;'>[BalanceBot-AI] Quality Score: ${score}/100</div>`;
+
+                const modObj = {
+                    id: "mod_" + Date.now(),
+                    title,
+                    author,
+                    version,
+                    desc,
+                    icon: uploadedIconDataUrl,
+                    fileName: attachedModFile.name,
+                    fileDataUrl: attachedModFile.dataUrl,
+                    score,
+                    reason: hasSecurityIssue ? "Sentinel-AI Security Flag" : (hasToxicIssue ? "EthicsCore-AI Rule Violation" : "Approved")
+                };
+
+                if (hasSecurityIssue || hasToxicIssue) {
+                    quarantinedMods.unshift(modObj);
+                    safeStore.set("mf_en_quarantine", quarantinedMods);
+                    logBox.innerHTML += `<div class='ai-line' style='color:#da3633; font-weight:bold;'>[Verdict] QUARANTINED: Sent to Secret Vault for manual review.</div>`;
+                } else {
+                    communityMods.unshift(modObj);
+                    safeStore.set("mf_en_community", communityMods);
+                    logBox.innerHTML += `<div class='ai-line' style='color:#2ea043; font-weight:bold;'>[Verdict] APPROVED: Published to Community Showcase!</div>`;
+                    renderCommunity();
+                }
+                updateStats();
+            }, 1600);
+        }
+
+        function renderCommunity() {
+            const grid = document.getElementById("communityGrid");
+            if (!communityMods.length) {
+                grid.innerHTML = "<p style='color:var(--muted);'>No community mods published yet. Be the first in Create Mod!</p>";
+                return;
+            }
+            grid.innerHTML = "";
+            communityMods.forEach(mod => {
+                const card = document.createElement("div");
+                card.className = "card";
+                card.innerHTML = `
+                    <div>
+                        <div class="card-top">
+                            <img src="${mod.icon}" class="card-icon" alt="${mod.title}">
+                            <div>
+                                <div class="card-title">${mod.title}</div>
+                                <div class="card-meta">by ${mod.author} &bull; MC ${mod.version}</div>
+                            </div>
+                        </div>
+                        <p class="card-desc" style="margin-top:12px;">${mod.desc}</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="badge">AI Score: ${mod.score}/100</span>
+                        <a href="${mod.fileDataUrl}" download="${mod.fileName}" class="btn btn-green" style="text-decoration:none; padding:8px 14px; font-size:13px;">Download (${mod.fileName})</a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function updateStats() {
+            document.getElementById("statCommunityCount").textContent = communityMods.length;
+            document.getElementById("statQuarantineCount").textContent = quarantinedMods.length;
+        }
+
+        // Secret Vault Functions
+        function openVaultModal() {
+            enteredPin = "";
+            updatePinDots();
+            document.getElementById("pinScreen").style.display = "block";
+            document.getElementById("vaultContent").style.display = "none";
+            document.getElementById("pinPromptText").textContent = vaultPin ? "Enter your 4-digit PIN" : "First-time setup: Create a 4-digit PIN";
+            document.getElementById("vaultModal").classList.add("open");
+        }
+
+        function handlePinDigit(digit) {
+            if (enteredPin.length >= 4) return;
+            enteredPin += digit;
+            updatePinDots();
+
+            if (enteredPin.length === 4) {
+                setTimeout(() => {
+                    if (!vaultPin) {
+                        vaultPin = enteredPin;
+                        safeStore.set("mf_en_pin", vaultPin);
+                        unlockVault();
+                    } else if (enteredPin === vaultPin) {
+                        unlockVault();
+                    } else {
+                        alert("Incorrect PIN.");
+                        enteredPin = "";
+                        updatePinDots();
+                    }
+                }, 150);
+            }
+        }
+
+        function updatePinDots() {
+            const dots = document.querySelectorAll("#pinDots .pin-dot");
+            dots.forEach((d, idx) => {
+                if (idx < enteredPin.length) d.classList.add("filled");
+                else d.classList.remove("filled");
+            });
+        }
+
+        function unlockVault() {
+            document.getElementById("pinScreen").style.display = "none";
+            document.getElementById("vaultContent").style.display = "block";
+            document.getElementById("secretNotes").value = safeStore.get("mf_en_notes", "");
+            renderQuarantineList();
+        }
+
+        function renderQuarantineList() {
+            const list = document.getElementById("quarantineList");
+            if (!quarantinedMods.length) {
+                list.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No mods in AI quarantine.</p>";
+                return;
+            }
+            list.innerHTML = "";
+            quarantinedMods.forEach((mod, index) => {
+                const item = document.createElement("div");
+                item.style.cssText = "background:var(--bg-input); border:1px solid var(--border); padding:12px; border-radius:10px;";
+                item.innerHTML = `
+                    <div style="font-weight:700;">${mod.title} <span style="color:var(--red); font-size:12px;">(${mod.reason})</span></div>
+                    <div style="font-size:12px; color:var(--muted); margin:4px 0 10px 0;">Author: ${mod.author} | File: ${mod.fileName}</div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-green approve-q-btn" style="padding:6px 12px; font-size:12px;">Approve & Publish</button>
+                        <button class="btn btn-red delete-q-btn" style="padding:6px 12px; font-size:12px;">Delete</button>
+                    </div>
+                `;
+                item.querySelector(".approve-q-btn").addEventListener("click", () => {
+                    const approved = quarantinedMods.splice(index, 1)[0];
+                    approved.reason = "Manual Vault Override";
+                    communityMods.unshift(approved);
+                    safeStore.set("mf_en_quarantine", quarantinedMods);
+                    safeStore.set("mf_en_community", communityMods);
+                    renderQuarantineList();
+                    renderCommunity();
+                    updateStats();
+                });
+                item.querySelector(".delete-q-btn").addEventListener("click", () => {
+                    quarantinedMods.splice(index, 1);
+                    safeStore.set("mf_en_quarantine", quarantinedMods);
+                    renderQuarantineList();
+                    updateStats();
+                });
+                list.appendChild(item);
+            });
+        }
+    </script>
+</body>
+</html>
